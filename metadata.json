@@ -1,0 +1,6 @@
+{
+  "name": "FreshBasket",
+  "description": "A modern farm-to-door online grocery store with product catalog, cart, wishlist, simulated checkout and order tracking, and an admin analytics dashboard powered by React, Vite, Tailwind CSS, and LocalStorage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
