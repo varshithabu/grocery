@@ -31,13 +31,27 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build production bundle
+      - name: Build production bundle for /grocery/
+        env:
+          VITE_BASE_PATH: /grocery/
         run: npm run build
+
+      - name: Verify built dist output
+        run: |
+          test -f dist/index.html
+          test -d dist/assets
+          if grep -q "/src/main.tsx" dist/index.html; then
+            echo "ERROR: dist/index.html still points to raw /src/main.tsx!"
+            exit 1
+          fi
+          touch dist/.nojekyll
+          echo "Verified dist/index.html:"
+          grep -E "(script|stylesheet)" dist/index.html
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload build artifact
+      - name: Upload built dist artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist

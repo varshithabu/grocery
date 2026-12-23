@@ -1,32 +1,20 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import fs from 'fs';
 import path from 'path';
+import {fileURLToPath} from 'url';
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+export default defineConfig(({command}) => {
+  // Use explicit VITE_BASE_PATH when provided (e.g. /grocery/ in GitHub Actions).
+  // Default to './' for portable relative static hosting and '/' for dev server.
+  const base =
+    process.env.VITE_BASE_PATH || (command === 'serve' ? '/' : './');
+
   return {
-    base: './',
-    plugins: [
-      react(),
-      tailwindcss(),
-      // Copies src/assets into dist/ so any direct asset paths also resolve in static builds.
-      {
-        name: 'copy-unbundled-src-assets',
-        apply: 'build',
-        closeBundle(error?: Error): void {
-          if (error) {
-            return;
-          }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
-          }
-        },
-      },
-    ],
+    base,
+    plugins: [react(), tailwindcss()],
     optimizeDeps: {
       include: ['react', 'react-dom', 'react-dom/client', 'lucide-react', 'react-router-dom'],
     },
@@ -35,6 +23,12 @@ export default defineConfig(() => {
       alias: {
         '@': path.resolve(__dirname, '.'),
       },
+    },
+    build: {
+      outDir: 'dist',
+      assetsDir: 'assets',
+      emptyOutDir: true,
+      sourcemap: false,
     },
     server: {
       hmr: process.env.DISABLE_HMR !== 'true',

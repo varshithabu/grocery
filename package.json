@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
+    "build:gh-pages": "VITE_BASE_PATH=/grocery/ vite build",
     "preview": "vite preview",
+    "preview:gh-pages": "VITE_BASE_PATH=/grocery/ vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit"
   },
